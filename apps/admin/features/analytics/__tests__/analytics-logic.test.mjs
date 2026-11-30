@@ -426,6 +426,94 @@ assertEqual(
 assertEqual(agg.uniqueVisitors, 2, 'Unique visitors stays 2');
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Suite 8: Recent Visitors Stream Timestamp Formatting
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n─── Suite 8: Recent Visitors Stream Timestamp Formatting ───────────────────────');
+
+function formatVisitTime(dateString) {
+  if (!dateString) return '';
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) return '';
+
+  const now = new Date();
+  const isSameYear = date.getFullYear() === now.getFullYear();
+
+  const timeStr = date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+
+  const dateStr = date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    ...(isSameYear ? {} : { year: 'numeric' }),
+  });
+
+  return `${dateStr}, ${timeStr}`;
+}
+
+function timeAgo(dateString, mockNow) {
+  const date = new Date(dateString);
+  const now = mockNow || new Date();
+  const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+
+  if (seconds < 60) return `${Math.max(1, seconds)}s ago`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
+
+// Tests
+assert(formatVisitTime('') === '', 'formatVisitTime handles empty string gracefully');
+assert(formatVisitTime('invalid-date') === '', 'formatVisitTime handles invalid date gracefully');
+
+const testDate = new Date();
+testDate.setHours(14, 30, 0, 0);
+const formatted = formatVisitTime(testDate.toISOString());
+assert(
+  formatted.includes('2:30 PM'),
+  'formatVisitTime formats 14:30 as 2:30 PM with 12-hour clock',
+);
+assert(
+  formatted.includes(testDate.toLocaleDateString('en-US', { month: 'short' })),
+  'formatVisitTime includes short month',
+);
+
+const pastYearDate = new Date('2020-05-15T10:15:00Z');
+const pastFormatted = formatVisitTime(pastYearDate.toISOString());
+assert(
+  pastFormatted.includes('2020'),
+  'formatVisitTime includes year when visit is from a previous year',
+);
+
+const fixedNow = new Date('2026-11-30T12:00:00Z');
+assertEqual(
+  timeAgo('2026-11-30T11:57:00Z', fixedNow),
+  '3m ago',
+  'timeAgo calculates 3m ago correctly',
+);
+assertEqual(
+  timeAgo('2026-11-30T11:52:00Z', fixedNow),
+  '8m ago',
+  'timeAgo calculates 8m ago correctly',
+);
+assertEqual(
+  timeAgo('2026-11-29T14:00:00Z', fixedNow),
+  '22h ago',
+  'timeAgo calculates 22h ago correctly',
+);
+assertEqual(
+  timeAgo('2026-11-29T11:00:00Z', fixedNow),
+  '1d ago',
+  'timeAgo calculates 1d ago correctly',
+);
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Summary
 // ─────────────────────────────────────────────────────────────────────────────
 

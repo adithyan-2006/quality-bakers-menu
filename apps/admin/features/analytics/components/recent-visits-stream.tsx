@@ -31,9 +31,59 @@ function timeAgo(dateString: string): string {
   return `${days}d ago`;
 }
 
+function formatVisitTime(dateString: string): string {
+  if (!dateString) return '';
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) return '';
+
+  const now = new Date();
+  const isSameYear = date.getFullYear() === now.getFullYear();
+
+  const timeStr = date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+
+  const dateStr = date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    ...(isSameYear ? {} : { year: 'numeric' }),
+  });
+
+  return `${dateStr}, ${timeStr}`;
+}
+
+function formatFullDateTime(dateString: string): string {
+  if (!dateString) return '';
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) return '';
+
+  return date.toLocaleString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true,
+  });
+}
+
 export function RecentVisitsStream({ visits }: RecentVisitsStreamProps) {
+  // Re-calculate relative times every 30 seconds to keep the real-time stream live
+  const [, setTick] = React.useState<number>(0);
+
+  React.useEffect(() => {
+    const timer = setInterval(() => {
+      setTick((t) => t + 1);
+    }, 30000);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
-    <div className="bg-white/85 backdrop-blur-md border border-black/[0.08] rounded-2xl p-6 shadow-glass">
+    <div className="bg-white/85 backdrop-blur-md border border-black/[0.08] rounded-2xl p-4 sm:p-6 shadow-glass">
       <div className="flex items-center justify-between pb-4 border-b border-black/[0.06]">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -101,10 +151,18 @@ export function RecentVisitsStream({ visits }: RecentVisitsStreamProps) {
                   </div>
                 </div>
 
-                <div className="text-right shrink-0 ml-4">
-                  <span className="text-xs font-semibold text-stone-600 bg-black/[0.04] border border-black/[0.06] px-2.5 py-1 rounded-full">
+                <div className="text-right shrink-0 ml-3 sm:ml-4 flex flex-col items-end gap-1">
+                  <span className="text-xs font-semibold text-stone-600 bg-black/[0.04] border border-black/[0.06] px-2.5 py-1 rounded-full whitespace-nowrap">
                     {timeAgo(v.createdAt)}
                   </span>
+                  <time
+                    dateTime={v.createdAt}
+                    suppressHydrationWarning
+                    className="text-[11px] font-medium text-stone-500 whitespace-nowrap tabular-nums tracking-tight"
+                    title={formatFullDateTime(v.createdAt)}
+                  >
+                    {formatVisitTime(v.createdAt)}
+                  </time>
                 </div>
               </div>
             );
