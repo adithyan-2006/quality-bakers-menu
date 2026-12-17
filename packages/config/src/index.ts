@@ -9,4 +9,5 @@ export * from './datetime';
 export * from './features';
 export * from './environment';
 export * from './maintenance';
+export * from './seasonal';
 export * from './offline-html';

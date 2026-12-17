@@ -18,8 +18,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: 'Invalid secret token.' }, { status: 403 });
     }
 
+    revalidatePath('/', 'layout');
     revalidatePath('/');
     revalidatePath('/categories');
+    revalidatePath('/gallery');
 
     return NextResponse.json({ revalidated: true, timestamp: new Date().toISOString() });
   } catch (error) {

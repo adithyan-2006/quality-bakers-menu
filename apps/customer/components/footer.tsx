@@ -1,5 +1,6 @@
 import { CustomerRepository } from '../repositories/customer-repository';
 import { FooterBrandLink, FooterQuickLinks } from './footer-nav';
+import { FooterSnowAccumulation } from './seasonal/footer-snow-accumulation';
 
 // Continuous rhythmic cubic Bezier wave contours calibrated from Reference Image 2:
 const DESKTOP_WAVE_PATH =
@@ -51,7 +52,10 @@ export async function Footer() {
     : `https://wa.me/${whatsappNumber}`;
 
   return (
-    <footer className="relative isolate w-full bg-[#BC1D1A] overflow-visible mt-auto -mt-px pt-[82px] pb-6 md:pt-32 md:pb-12 text-[#BC1D1A]">
+    <footer
+      data-seasonal-footer="true"
+      className="relative isolate w-full bg-[#BC1D1A] overflow-visible mt-auto -mt-px pt-[82px] pb-6 md:pt-32 md:pb-12 text-[#BC1D1A]"
+    >
       {/* Shared SVG Defs for 3D Shading, Undercut Crease, Specular Sheen & Spherical Pearls */}
       <svg width="0" height="0" className="absolute" aria-hidden="true">
         <defs>
@@ -490,6 +494,9 @@ export async function Footer() {
           <ellipse cx="456.5" cy="60.5" rx="4.0" ry="2.5" fill="#FFFFFF" opacity="0.95" />
         </g>
       </svg>
+
+      {/* Seasonal Footer Snow Accumulation */}
+      <FooterSnowAccumulation />
 
       {/* Main Content Layout Container (No Vertical Separation Lines!) */}
       <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">

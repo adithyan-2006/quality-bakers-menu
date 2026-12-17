@@ -4,14 +4,22 @@ import { MenuViewport } from './menu-viewport';
 import { Header } from '../header';
 import { Footer } from '../footer';
 import { ScrollManager } from './scroll-manager';
+import { getSeasonalEffectsConfig } from '../../lib/seasonal-store';
+import { SeasonalEffectsProvider } from '../seasonal/seasonal-provider';
+import { SnowfallOverlay } from '../seasonal/snowfall-overlay';
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export async function AppShell({ children }: { children: React.ReactNode }) {
+  const seasonalConfig = await getSeasonalEffectsConfig();
+
   return (
-    <PageContainer>
-      <ScrollManager />
-      <Header />
-      <MenuViewport>{children}</MenuViewport>
-      <Footer />
-    </PageContainer>
+    <SeasonalEffectsProvider initialConfig={seasonalConfig}>
+      <PageContainer>
+        <ScrollManager />
+        <SnowfallOverlay />
+        <Header />
+        <MenuViewport>{children}</MenuViewport>
+        <Footer />
+      </PageContainer>
+    </SeasonalEffectsProvider>
   );
 }

@@ -1,13 +1,47 @@
-export default function AppearancePage() {
+import { redirect } from 'next/navigation';
+import { requireAdminUser } from '@/lib/auth';
+import { AuthenticationError, AuthorizationError } from '@/lib/errors';
+import { getSeasonalEffectsConfig } from '@/lib/seasonal-store';
+import { SeasonalEffectsPanel } from '@/components/appearance/seasonal-effects-panel';
+
+export const dynamic = 'force-dynamic';
+
+export default async function AppearancePage() {
+  try {
+    await requireAdminUser(['Owner', 'Manager']);
+  } catch (err) {
+    if (err instanceof AuthenticationError) {
+      redirect('/login?callbackUrl=/appearance');
+    }
+    if (err instanceof AuthorizationError) {
+      redirect('/dashboard');
+    }
+    throw err;
+  }
+
+  const seasonalConfig = await getSeasonalEffectsConfig();
+
   return (
-    <div className="space-y-6">
+    <div className="max-w-5xl space-y-8">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight">Appearance</h2>
-        <p className="text-stone-500">This module is under construction.</p>
+        <h2 className="text-2xl font-semibold tracking-tight text-stone-900">Appearance</h2>
+        <p className="text-sm text-stone-500">
+          Manage visual storefront atmosphere and seasonal holiday overlays.
+        </p>
       </div>
-      <div className="bg-white/80 backdrop-blur-md border border-black/[0.07] rounded-xl p-12 text-center shadow-[0_8px_30px_rgb(0,0,0,0.03),inset_0_1px_0_0_rgba(255,255,255,0.9)]">
-        <p className="text-stone-500">Future placeholder for appearance functionality.</p>
-      </div>
+
+      {/* Seasonal & Holiday Effects Section */}
+      <section className="space-y-4">
+        <div>
+          <h3 className="text-base font-semibold text-stone-900">Seasonal &amp; Holiday Effects</h3>
+          <p className="text-xs text-stone-500">
+            Control festive visual accents such as Christmas snowfall and footer snow accumulation
+            on the customer website.
+          </p>
+        </div>
+
+        <SeasonalEffectsPanel initialConfig={seasonalConfig} />
+      </section>
     </div>
   );
 }

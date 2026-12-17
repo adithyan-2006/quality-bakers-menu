@@ -27,6 +27,7 @@ export const MAINTENANCE_WHITELISTED_PREFIXES = [
   '/forgot-password',
   '/api/admin',
   '/api/maintenance',
+  '/api/seasonal',
   '/api/auth',
   '/api/revalidate',
   '/api/ping',
