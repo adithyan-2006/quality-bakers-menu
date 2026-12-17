@@ -1,11 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import {
-  Inter,
-  Playfair_Display,
-  Fraunces,
-  Cormorant_Garamond,
-  Alex_Brush,
-} from 'next/font/google';
+import localFont from 'next/font/local';
 import '../styles/globals.css';
 import { ThemeProvider } from '../providers/theme-provider';
 import { QueryProvider } from '../providers/query-provider';
@@ -13,24 +7,51 @@ import { AppShell } from '../components/layout/app-shell';
 import { WebsiteVisitTracker } from '../components/analytics/website-visit-tracker';
 import { ServiceWorkerRegister, OfflineDetector } from '../components/offline';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
-const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-serif' });
-const fraunces = Fraunces({
-  subsets: ['latin'],
+const inter = localFont({
+  src: '../public/fonts/inter-latin.woff2',
+  variable: '--font-sans',
+  weight: '100 900',
+  display: 'swap',
+});
+
+const playfair = localFont({
+  src: '../public/fonts/playfair-display-latin.woff2',
+  variable: '--font-serif',
+  weight: '400 900',
+  display: 'swap',
+});
+
+const fraunces = localFont({
+  src: [
+    { path: '../public/fonts/fraunces-latin.woff2', weight: '400 800', style: 'normal' },
+    { path: '../public/fonts/fraunces-italic-latin.woff2', weight: '400 800', style: 'italic' },
+  ],
   variable: '--font-fraunces',
-  weight: ['400', '600', '700', '800'],
-  style: ['normal', 'italic'],
+  display: 'swap',
 });
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
+
+const cormorant = localFont({
+  src: [
+    {
+      path: '../public/fonts/cormorant-garamond-latin.woff2',
+      weight: '300 700',
+      style: 'normal',
+    },
+    {
+      path: '../public/fonts/cormorant-garamond-italic-latin.woff2',
+      weight: '300 700',
+      style: 'italic',
+    },
+  ],
   variable: '--font-cormorant',
-  weight: ['300', '400', '500', '600', '700'],
-  style: ['normal', 'italic'],
+  display: 'swap',
 });
-const alexBrush = Alex_Brush({
-  subsets: ['latin'],
+
+const alexBrush = localFont({
+  src: '../public/fonts/alex-brush-latin.woff2',
   variable: '--font-script',
-  weight: ['400'],
+  weight: '400',
+  display: 'swap',
 });
 
 export const viewport: Viewport = {
